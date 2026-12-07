@@ -183,7 +183,7 @@ var ProcessWireAdminTheme = {
 		var self = this;
 		if(!self.watchers) self.watchers = [];
 		self.watchers.push(fn);
-		if(!self.bodyObserver && window.MutationObserver) {
+		if(!self.bodyObserver) {
 			self.bodyObserver = new MutationObserver(function(records) {
 				self.watchers.slice().forEach(function(watch) {
 					try { watch(records); } catch(e) { if(window.console) console.error('Bridge: content observer failed', e); }
@@ -460,7 +460,6 @@ var ProcessWireAdminTheme = {
 		};
 		// added while the page was parsing (field scripts in the body run before this)
 		Array.prototype.slice.call(document.head.children).forEach(place);
-		if(!window.MutationObserver) return;
 		new MutationObserver(function(records) {
 			for(var i = 0; i < records.length; i++) {
 				var added = records[i].addedNodes;
@@ -571,7 +570,6 @@ var ProcessWireAdminTheme = {
 			range.style.setProperty('--pw-range-fill', share + '%');
 		};
 		var fillIn = function(root) {
-			if(!root || !root.querySelectorAll) return;
 			var ranges = root.querySelectorAll('input[type=range]');
 			for(var i = 0; i < ranges.length; i++) fill(ranges[i]);
 		};
@@ -603,9 +601,8 @@ var ProcessWireAdminTheme = {
 	 * ResizeObserver catches the end of the slide-in, which adds no nodes.
 	 */
 	setupTreeFit: function() {
-		if(!window.MutationObserver) return;
 		var pending = false;
-		var resized = window.ResizeObserver ? new ResizeObserver(function() { schedule(); }) : null;
+		var resized = new ResizeObserver(function() { schedule(); });
 		var fit = function() {
 			pending = false;
 			// not in a drawer: its body scrolls the whole tree (0.25.0)
@@ -633,7 +630,7 @@ var ProcessWireAdminTheme = {
 			for(i = 0; i < deepest.length; i++) {
 				var list = deepest[i];
 				list.classList.toggle('pw-branch-scrolls', scrolls[i]);
-				if(resized && !list.pwFitObserved) {
+				if(!list.pwFitObserved) {
 					list.pwFitObserved = true;
 					resized.observe(list);
 				}
@@ -764,6 +761,16 @@ var ProcessWireAdminTheme = {
 			var MCE = window.InputfieldTinyMCE;
 			if(!MCE || MCE.pwScheme || typeof MCE.onConfig !== 'function') return;
 			MCE.pwScheme = true;
+			// a hidden editor's header measures 0x0 at the top of the viewport, above the offset, so every
+			// scroll pins it there (left 0, width 0) and it stays so once its language tab or item opens:
+			// a hidden editor gets no offset, as under AdminThemeUikit
+			MCE.onSetup(function(editor) {
+				var get = editor.options.get;
+				editor.options.get = function(name) {
+					var box = name === 'toolbar_sticky_offset' && editor.getContainer();
+					return box && !box.offsetParent ? 0 : get.apply(this, arguments);
+				};
+			});
 			MCE.onConfig(function(settings) {
 				if(settings.inline) return; // edits in the page itself (fields.css)
 				// a sticky toolbar stops below the masthead and the floating head buttons (10-layout.css)
@@ -910,16 +917,16 @@ var ProcessWireAdminTheme = {
 	setupNotices: function() {
 		var body = document.body;
 		var watched = null;
-		var resize = window.ResizeObserver ? new ResizeObserver(function() { check(); }) : null;
+		var resize = new ResizeObserver(function() { check(); });
 		var row = function() {
 			return ProcessWireAdminTheme.cssLength('--pw-notice-row', 42);
 		};
 		var check = function() {
 			var notices = document.getElementById('notices');
 			if(notices !== watched) {
-				if(resize && watched) resize.unobserve(watched);
+				if(watched) resize.unobserve(watched);
 				watched = notices;
-				if(resize && notices) resize.observe(notices);
+				if(notices) resize.observe(notices);
 			}
 			var tall = false;
 			if(notices && !body.classList.contains('modal')) {

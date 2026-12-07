@@ -1,5 +1,15 @@
 # Changelog
 
+## AdminThemeBridge 1.9.3: a TinyMCE toolbar no longer sticks to the left edge (2026-12-07)
+
+Forum report (1.9.2, TinyMCE 6.8.2 with the sticky toolbar on, Chrome): on a multi-language TinyMCE field, scroll until its toolbar pins under the masthead, then open another language tab. The toolbar of the editor just shown is a thin strip at the left edge of the window (`position: fixed; left: 0; top: 109px; width: 0`) until the window is resized or the page scrolled back up. The same with any editor created hidden and shown after a scroll (a repeater item opened later).
+
+- **Cause**: 1.7.0 gives TinyMCE a `toolbar_sticky_offset` (masthead plus the floating Save row). TinyMCE docks every editor's header on each scroll, hidden ones too, when its top is above the offset line. A hidden header measures 0x0 at the top of the viewport, so with an offset above 0 it is always above the line and gets pinned with left 0 and width 0, and TinyMCE only lets go of it once the page is scrolled back above the point where it was pinned. Without an offset (AdminThemeUikit) a hidden header is exactly on the line and is never pinned. Checked in TinyMCE 6.8.2's `themes/silver/theme.js` (Docking).
+- **Fix**: a hidden editor (its container has no `offsetParent`) reads an offset of 0, through a wrapper on its `editor.options.get` set up by `InputfieldTinyMCE.onSetup`. It is never pinned while hidden; once shown it pins at the right place and width on the next scroll, below the masthead as before. An editor pinned while visible and then hidden comes back as before.
+- **Not taken, the poster's suggestion to recompute on show** (a window resize, or a reset when a tab, a language tab or a repeater item opens): it repairs the state after the fact and needs a hook for every way a field can appear (language tabs, WireTabs, repeaters, collapsed fields, third-party modules); a window resize also runs every resize handler of the page.
+- Trimmed to stay in budget: the `MutationObserver` and `ResizeObserver` feature checks in `scripts/main.js` (every supported browser has both). Budgets: `scripts/main.js` 13098 of 13312 B gzip, classic scripts 49144 of 49152 B. No budget raised.
+- Checks: a smoke line. On a static fixture (TinyMCE 6.8.2, a 109 px fixed masthead, one visible and one hidden editor, the built `scripts/main.js`): before, the shown editor's header is `position: fixed; left: 0px; top: 109px; width: 0px` as reported; after, it stays in the editor and pins at its own left and width (202 px, 1036 px) on the next scroll. Not run in the sandbox.
+
 ## AdminThemeBridge 1.9.2: the Save menu opens over a notice (2026-11-27)
 
 Owner's report: the menu of the floating Save button (Submit with its arrow) opened under the green notice that a save leaves below the row, and on the Bridge Customizer's settings under its preview panel (a fixed panel at z-index 59). The menu must stay above the page content whatever a module positions there.

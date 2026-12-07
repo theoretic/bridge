@@ -177,6 +177,10 @@ $mainJs = (string) @file_get_contents($classicDir . 'main.js');
 $styleOrderSrc = (string) strstr((string) strstr($mainJs, 'setupStyleOrder: function'), 'var same = function', true);
 check('setupStyleOrder leaves an extension stylesheet (data-bridge-styles) in place', strpos($styleOrderSrc, "node.hasAttribute('data-bridge-styles')") !== false);
 check('a sticky TinyMCE toolbar stops below the masthead and the head buttons (1.7.0)', strpos($mainJs, 'settings.toolbar_sticky_offset = ') !== false);
+// 1.9.3: a hidden editor (another language tab, a closed repeater item) gets no sticky offset, or a scroll pins its
+// 0x0 header at the left edge (forum report: left 0, width 0 once its tab opens)
+check('a hidden TinyMCE editor gets no sticky toolbar offset (1.9.3)', strpos($mainJs, "MCE.onSetup(function(editor) {") !== false
+	&& strpos($mainJs, "var box = name === 'toolbar_sticky_offset' && editor.getContainer();") !== false && strpos($mainJs, 'return box && !box.offsetParent ? 0 : get.apply(this, arguments);') !== false);
 check('theme script times out page-save notices', strpos($mainJs, 'this.setupNoticeTimeout();') !== false && strpos($mainJs, "addEventListener('pw-page-saved', arm)") !== false);
 // the checks below need the theme: a sandbox without it fails here instead of skipping them (BG9)
 check('AdminThemeBridge is installed in this sandbox (tools/sandbox-admin.php)', $modules->isInstalled('AdminThemeBridge'));
@@ -3478,7 +3482,7 @@ if(isset($bridge) && $bridge) {
 	$aclShell = (string) file_get_contents($themeDir . 'lib/AdminThemeBridgeShell.php');
 	check('renderPrimaryNav() keeps the nav under navCacheKey()', strpos($aclShell, '$key = (string) $this->navCacheKey();') !== false && strpos($aclShell, '$session->getFor($this, $key)') !== false && strpos($aclShell, '$session->setFor($this, $key, $out)') !== false
 		&& strpos($aclShell, '$session->setFor($this, \'prnavKey\', $key)') !== false && strpos($aclShell, 'removeFor($this, (string) $this->navCacheKey())') !== false);
-	check('the theme version is 1.9.2', $themeVersion === '1.9.2', $themeVersion);
+	check('the theme version is 1.9.3', $themeVersion === '1.9.3', $themeVersion);
 	$aclSession = $wire->session;
 	// a fixed nav: the key is what is tested, and $aclBuilt counts the misses
 	$aclBuilt = 0;
