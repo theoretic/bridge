@@ -197,7 +197,7 @@ trait AdminThemeBridgeConfig {
 		$f->description = __('Page tree shortcut, edit links on crumbs, hidden on the page tree and when there is only one crumb.', __FILE__);
 		$f->attr('value', 1);
 		if($this->extendedBreadcrumbs) $f->attr('checked', 'checked');
-		$f->columnWidth = 50;
+		$f->columnWidth = 25;
 		$fs->add($f);
 
 		/** @var InputfieldCheckbox $f */
@@ -207,7 +207,7 @@ trait AdminThemeBridgeConfig {
 		$f->description = __('A tree button beside the logo on every admin screen but the page tree itself opens the page tree in a drawer.', __FILE__);
 		$f->attr('value', 1);
 		if($this->pageTreeDrawer) $f->attr('checked', 'checked');
-		$f->columnWidth = 50;
+		$f->columnWidth = 25;
 		$fs->add($f);
 
 		/** @var InputfieldCheckbox $f */
@@ -217,7 +217,7 @@ trait AdminThemeBridgeConfig {
 		$f->description = __('A history button beside the logo opens the admin screens the user visited, newest first, with how often each was visited. The history is kept with the user, so it is the same on every device.', __FILE__);
 		$f->attr('value', 1);
 		if($this->history) $f->attr('checked', 'checked');
-		$f->columnWidth = 50;
+		$f->columnWidth = 25;
 		$fs->add($f);
 
 		/** @var InputfieldInteger $f */
@@ -228,7 +228,7 @@ trait AdminThemeBridgeConfig {
 		$f->attr('value', $this->getHistorySteps());
 		$f->attr('min', 1);
 		$f->attr('max', 10000);
-		$f->columnWidth = 50;
+		$f->columnWidth = 25;
 		$fs->add($f);
 
 		/** @var InputfieldCheckbox $f */
@@ -238,7 +238,7 @@ trait AdminThemeBridgeConfig {
 		$f->description = __('Save, Publish and Save + Keep Unpublished in the page editor update the page in place, and so does Save in the field, template, module, user, role, permission and profile editors (on pages without jQuery). Shift+click a save button for a classic save; other save actions, Delete, template changes and modal windows always reload.', __FILE__);
 		$f->attr('value', 1);
 		if($this->pageSaveInPlace) $f->attr('checked', 'checked');
-		$f->columnWidth = 50;
+		$f->columnWidth = 25;
 		$fs->add($f);
 
 		/** @var InputfieldRadios $f */
@@ -250,7 +250,7 @@ trait AdminThemeBridgeConfig {
 		$f->addOption('bottom', __('Bottom', __FILE__));
 		$f->optionColumns = 1;
 		$f->attr('value', $this->get('savePosition') === 'bottom' ? 'bottom' : 'top');
-		$f->columnWidth = 50;
+		$f->columnWidth = 25;
 		$fs->add($f);
 
 		/** @var InputfieldCheckbox $f */
@@ -261,7 +261,7 @@ trait AdminThemeBridgeConfig {
 		$f->notes = __('The new page starts unpublished, with a placeholder name that the title replaces on the first save. A page left without saving stays unpublished; after a day it goes to the trash the next time a page is added this way.', __FILE__);
 		$f->attr('value', 1);
 		if($this->pageAddSkipTemplate) $f->attr('checked', 'checked');
-		$f->columnWidth = 50;
+		$f->columnWidth = 25;
 		$fs->add($f);
 
 		/** @var InputfieldCheckbox $f */
@@ -272,7 +272,7 @@ trait AdminThemeBridgeConfig {
 		$f->notes = __('Confirmations the core and this theme already show stay either way.', __FILE__);
 		$f->attr('value', 1);
 		if($this->dangerWarn) $f->attr('checked', 'checked');
-		$f->columnWidth = 50;
+		$f->columnWidth = 25;
 		$fs->add($f);
 
 		/** @var InputfieldCheckbox $f */
@@ -283,7 +283,7 @@ trait AdminThemeBridgeConfig {
 		$f->notes = __('Saves made outside the admin (API scripts, migrations, the command line) change fields and templates without a warning. Changes are logged on admin saves whichever admin theme the saving user has.', __FILE__);
 		$f->attr('value', 1);
 		if($this->changesWarn) $f->attr('checked', 'checked');
-		$f->columnWidth = 50;
+		$f->columnWidth = 25;
 		$fs->add($f);
 
 		/** @var InputfieldInteger $f */
@@ -295,7 +295,7 @@ trait AdminThemeBridgeConfig {
 		$f->attr('min', 1);
 		$f->attr('max', 3650);
 		$f->showIf = 'changesWarn=1';
-		$f->columnWidth = 50;
+		$f->columnWidth = 25;
 		$fs->add($f);
 
 		/** @var InputfieldInteger $f */
@@ -307,7 +307,7 @@ trait AdminThemeBridgeConfig {
 		$f->attr('value', $this->getDataTableSortRows());
 		$f->attr('min', 0);
 		$f->attr('max', 10000);
-		$f->columnWidth = 50;
+		$f->columnWidth = 25;
 		$fs->add($f);
 
 		/** @var InputfieldCheckbox $f */
@@ -318,7 +318,7 @@ trait AdminThemeBridgeConfig {
 		$f->notes = __('With tools/extension-dev.js the page also reloads the module when its file changes.', __FILE__);
 		$f->attr('value', 1);
 		if($this->get('extensionDev')) $f->attr('checked', 'checked');
-		$f->columnWidth = 50;
+		$f->columnWidth = 25;
 		$fs->add($f);
 
 		/** @var InputfieldFieldset $fs */
