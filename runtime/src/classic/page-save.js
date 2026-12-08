@@ -250,7 +250,7 @@
 		// Debug Mode Tools (scripts/debug-tools.js): the saved page's request, wherever the panel is
 		var debug = document.getElementById('debug');
 		var newDebug = doc.getElementById('debug');
-		if(debug && newDebug) debug.replaceChildren.apply(debug, Array.prototype.slice.call(newDebug.childNodes).map(function(n) { return document.adoptNode(n); }));
+		if(debug && newDebug) debug.replaceChildren.apply(debug, Array.from(newDebug.childNodes).map(function(n) { return document.adoptNode(n); }));
 	}
 
 	function swapForm(form, doc, url, submitter) {
@@ -259,9 +259,9 @@
 		var newBody = doc.getElementById('pw-content-body');
 		var state = captureState(form, submitter);
 		// menus the theme moved to <body> for this screen's buttons
-		Array.prototype.forEach.call(document.querySelectorAll('body > ul.pw-button-dropdown'), function(ul) { ul.parentNode.removeChild(ul); });
+		document.querySelectorAll('body > ul.pw-button-dropdown').forEach(function(ul) { ul.parentNode.removeChild(ul); });
 		while(body.firstChild) body.removeChild(body.firstChild);
-		Array.prototype.slice.call(newBody.childNodes).forEach(function(n) { body.appendChild(document.adoptNode(n)); });
+		Array.from(newBody.childNodes).forEach(function(n) { body.appendChild(document.adoptNode(n)); });
 		swapHeadAndNotices(doc);
 		runScripts(body, docNonce(doc));
 		var theme = window.ProcessWireAdminTheme;
@@ -293,8 +293,8 @@
 		while(form.firstChild) form.removeChild(form.firstChild);
 		while(newForm.firstChild) form.appendChild(newForm.firstChild);
 		// the rest of the content body in the new order: inline scripts, dropdown templates, page id
-		var nodes = Array.prototype.slice.call(newBody.childNodes);
-		Array.prototype.slice.call(body.childNodes).forEach(function(n) { if(n !== form) body.removeChild(n); });
+		var nodes = Array.from(newBody.childNodes);
+		Array.from(body.childNodes).forEach(function(n) { if(n !== form) body.removeChild(n); });
 		nodes.forEach(function(n) { body.appendChild(n === newForm ? form : n); });
 
 		swapHeadAndNotices(doc);
@@ -310,7 +310,7 @@
 		if(window.ProcessWireAdmin && ProcessWireAdmin.setupNotices && $) ProcessWireAdmin.setupNotices();
 
 		form.classList.remove('InputfieldFormSubmitted');
-		Array.prototype.forEach.call(form.querySelectorAll('.InputfieldStateChanged'), function(el) { el.classList.remove('InputfieldStateChanged'); });
+		form.querySelectorAll('.InputfieldStateChanged').forEach(function(el) { el.classList.remove('InputfieldStateChanged'); });
 		restoreState(form, state);
 
 		document.dispatchEvent(new CustomEvent('pw-page-saved', { detail: {
@@ -333,7 +333,7 @@
 	function runScripts(root, nonce) {
 		var $ = window.jQuery;
 		var before = $ ? submitConfirmHandlers() : [];
-		window.ProcessWireAdminTheme.runScripts(Array.prototype.slice.call(root.querySelectorAll('script:not([src])')), { nonce: nonce });
+		window.ProcessWireAdminTheme.runScripts(Array.from(root.querySelectorAll('script:not([src])')), { nonce: nonce });
 		// initPageEditForm() binds a document-delegated upload confirm on every run: keep the first
 		if($ && before.length) submitConfirmHandlers().forEach(function(h) {
 			if(before.indexOf(h) < 0) jQuery(document).off('click', 'button[type=submit]', h.handler);
@@ -359,7 +359,7 @@
 		eachEditorIn(form, function(editor) { try { editor.destroy(true); } catch(e) {} });
 		if($) $(form).find('.InputfieldTinyMCE').trigger('reload');
 		// menus upstream moved to <body> for this form (button dropdowns, the View menu)
-		Array.prototype.forEach.call(document.querySelectorAll('body > ul.pw-button-dropdown, body > #_ProcessPageEditViewDropdown'), function(ul) {
+		document.querySelectorAll('body > ul.pw-button-dropdown, body > #_ProcessPageEditViewDropdown').forEach(function(ul) {
 			ul.parentNode.removeChild(ul);
 		});
 	}
@@ -368,7 +368,7 @@
 		var tab = form.querySelector('#PageEditTabs a.on') || form.querySelector('#PageEditTabs li.pw-active > a')
 			|| document.querySelector('#pw-content-body ul.WireTabs a.on');
 		var open = [];
-		Array.prototype.forEach.call(form.querySelectorAll('.Inputfield[id]:not(.InputfieldStateCollapsed)'), function(el) { open.push(el.id); });
+		form.querySelectorAll('.Inputfield[id]:not(.InputfieldStateCollapsed)').forEach(function(el) { open.push(el.id); });
 		var active = document.activeElement;
 		return {
 			tab: tab ? tab.id : '',
@@ -459,8 +459,8 @@
 
 	function setBusy(form, submitter, on) {
 		document.body.classList.toggle('pw-saving', on);
-		var buttons = Array.prototype.slice.call(form.querySelectorAll('button[type=submit], input[type=submit]'))
-			.concat(Array.prototype.slice.call(document.querySelectorAll('.pw-head-button-copy')));
+		var buttons = Array.from(form.querySelectorAll('button[type=submit], input[type=submit]'))
+			.concat(Array.from(document.querySelectorAll('.pw-head-button-copy')));
 		buttons.forEach(function(b) { b.disabled = on; });
 		[submitter, document.getElementById(submitter.id + '_copy')].forEach(function(b) {
 			if(!b) return;

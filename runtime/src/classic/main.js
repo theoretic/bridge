@@ -45,7 +45,7 @@ var ProcessWireAdminTheme = {
 		var scripts;
 		if(Array.isArray(rootOrScripts)) scripts = rootOrScripts;
 		else if(rootOrScripts && rootOrScripts.tagName === 'SCRIPT') scripts = [rootOrScripts];
-		else scripts = rootOrScripts ? Array.prototype.slice.call(rootOrScripts.querySelectorAll('script')) : [];
+		else scripts = rootOrScripts ? Array.from(rootOrScripts.querySelectorAll('script')) : [];
 		var run = function() {
 			var loaded = Array.prototype.map.call(document.querySelectorAll('script[src]'), function(s) { return s.getAttribute('src'); });
 			var i = 0;
@@ -459,7 +459,7 @@ var ProcessWireAdminTheme = {
 			if(theme.compareDocumentPosition(node) & Node.DOCUMENT_POSITION_FOLLOWING) document.head.insertBefore(node, theme);
 		};
 		// added while the page was parsing (field scripts in the body run before this)
-		Array.prototype.slice.call(document.head.children).forEach(place);
+		Array.from(document.head.children).forEach(place);
 		new MutationObserver(function(records) {
 			for(var i = 0; i < records.length; i++) {
 				var added = records[i].addedNodes;
@@ -484,7 +484,7 @@ var ProcessWireAdminTheme = {
 				for(var j = 0; j < added.length; j++) {
 					var node = added[j];
 					if(node.nodeType !== 1 || !node.isConnected || node.parentNode === document.head) continue;
-					var sheets = node.matches('style, link[rel~="stylesheet"]') ? [node] : Array.prototype.slice.call(node.querySelectorAll('style, link[rel~="stylesheet"]'));
+					var sheets = node.matches('style, link[rel~="stylesheet"]') ? [node] : Array.from(node.querySelectorAll('style, link[rel~="stylesheet"]'));
 					sheets.forEach(lift);
 				}
 			}
@@ -773,8 +773,9 @@ var ProcessWireAdminTheme = {
 			});
 			MCE.onConfig(function(settings) {
 				if(settings.inline) return; // edits in the page itself (fields.css)
-				// a sticky toolbar stops below the masthead and the floating head buttons (10-layout.css)
-				var row = document.querySelector('#pw-content-head-buttons:has(.pw-head-button-copy)');
+				// a sticky toolbar stops below the masthead and the floating head buttons (10-layout.css),
+				// below the masthead alone with the buttons at the bottom (pw-save-bottom, 1.10.0)
+				var row = document.querySelector('body:not(.pw-save-bottom) #pw-content-head-buttons:has(.pw-head-button-copy)');
 				var top = document.getElementById('pw-masthead');
 				settings.toolbar_sticky_offset = (top ? top.offsetHeight : 0) + (row ? row.offsetHeight + 16 : 0);
 				// the two shipped skins that have a dark twin; a custom skin_url is left alone
@@ -847,7 +848,7 @@ var ProcessWireAdminTheme = {
 
 	/** One element, and every element as an array: the classic scripts' shared lookups (audit AR2) */
 	$: function(sel, root) { return (root || document).querySelector(sel); },
-	$$: function(sel, root) { return Array.prototype.slice.call((root || document).querySelectorAll(sel)); },
+	$$: function(sel, root) { return Array.from((root || document).querySelectorAll(sel)); },
 
 	/** A short highlight of an element's background, none under reduced motion */
 	flash: function(el, ms) {
@@ -1838,7 +1839,7 @@ var ProcessWireAdminTheme = {
 		 */
 		initElement: function(el) {
 			if(!el || el.nodeType !== 1) return;
-			var fields = el.matches('.Inputfield') ? [el] : Array.prototype.slice.call(el.querySelectorAll('.Inputfield'));
+			var fields = el.matches('.Inputfield') ? [el] : Array.from(el.querySelectorAll('.Inputfield'));
 			var I = window.Inputfields;
 			if(this.loaded && window.jQuery && I && !I.native && !I.pwStub && typeof I.init === 'function') {
 				var $el = jQuery(el);
@@ -1943,7 +1944,7 @@ var ProcessWireAdminTheme = {
 				return make(queue, path.concat(String(key)));
 			},
 			apply: function(target, thisArg, args) {
-				queue.push({ path: path, args: Array.prototype.slice.call(args) });
+				queue.push({ path: path, args: Array.from(args) });
 				return undefined;
 			}
 		});

@@ -69,6 +69,15 @@ class AdminThemeBridgeAssetPlan {
 	public $tokenCss = '';
 
 	/**
+	 * The rules of Features > Save button position: bottom (saveBottomCss(), 1.10.0); '' with the
+	 * buttons at the top, and in modal windows
+	 *
+	 * @var string
+	 *
+	 */
+	public $saveCss = '';
+
+	/**
 	 * The favicon URL of faviconUrl(), root-relative values made absolute; '' prints no icon link
 	 *
 	 * @var string

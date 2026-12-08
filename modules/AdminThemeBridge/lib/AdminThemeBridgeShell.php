@@ -176,10 +176,12 @@ trait AdminThemeBridgeShell {
 	public function getBodyClass() {
 		$classes = array();
 		foreach((array) $this->getClass('body', true) as $class) {
-			if($class !== '' && strpos($class, 'pw-variant-') !== 0 && strpos($class, 'pw-scheme-') !== 0) $classes[] = $class;
+			if($class !== '' && strpos($class, 'pw-variant-') !== 0 && strpos($class, 'pw-scheme-') !== 0 && $class !== 'pw-save-bottom') $classes[] = $class;
 		}
 		$classes[] = 'pw-variant-' . $this->getVariant();
 		$classes[] = 'pw-scheme-' . $this->getColorScheme();
+		// Features > Save button position (1.10.0): saveBottomCss() and scripts/main.js read it
+		if($this->get('savePosition') === 'bottom') $classes[] = 'pw-save-bottom';
 		$this->addClass('body', implode(' ', $classes), true);
 		return parent::getBodyClass();
 	}

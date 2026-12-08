@@ -38,7 +38,7 @@
 	var config = pw && pw.config ? pw.config.AdminThemeBridge : null;
 	var labels = (config && config.labels) || {};
 
-	function all(sel, root) { return Array.prototype.slice.call((root || document).querySelectorAll(sel)); }
+	function all(sel, root) { return Array.from((root || document).querySelectorAll(sel)); }
 	/** a list's rows: the table rows with data cells (not a header row) */
 	function rowsOf(list) { return all('tr', list).filter(function(tr) { return tr.cells.length && tr.cells[0].tagName === 'TD'; }); }
 	function cellText(tr, i) { return tr.cells[i] ? tr.cells[i].textContent : ''; }

@@ -31,13 +31,13 @@ How to read the columns:
 |---|---|---|
 | hooks | 22 | 22 |
 | reads | 18 | 18 |
-| settings | 24 | 24 |
+| settings | 25 | 25 |
 | slots | 8 | 8 |
 | tokens | 81 | 81 |
 | events | 28 | 28 |
 | runtime | 12 | 12 |
 
-Total: 190 entries (182 on contract 0.2: one read taken off, four events and two tokens added; 1.6.0 added the hook `changeDeps` and the settings `changesWarn`, `changesDays`).
+Total: 191 entries (182 on contract 0.2: one read taken off, four events and two tokens added; 1.6.0 added the hook `changeDeps` and the settings `changesWarn`, `changesDays`; 1.10.0 the setting `savePosition`).
 
 ## Hooks
 
@@ -123,6 +123,7 @@ Theme settings an extension may read (`settings` in its manifest). "Defined" is 
 | `extensionDev` | `AdminThemeBridge.module.php:547` | Features > Extension development | extensions.md 9 | smoke | stable |  |
 | `labelSize` | `AdminThemeBridge.module.php:548` | Appearance > Field label size (rem) | contract.md 4.0; extensions.md 3, 13 | BridgeCustomizer; smoke; docs example (extensions.md 13) | stable |  |
 | `controlHeight` | `AdminThemeBridge.module.php:549` | Appearance > Control height (rem) | contract.md 4.0; extensions.md 3, 13 | BridgeCustomizer; smoke | stable |  |
+| `savePosition` | `AdminThemeBridge.module.php:598` | Features > Save button position (`top`, `bottom`) | contract.md 1 | smoke | stable | added in 1.10.0 (minor: entries may be added in 1.x) |
 
 ## Slots
 

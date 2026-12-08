@@ -1,5 +1,19 @@
 # Changelog
 
+## AdminThemeBridge 1.10.0: the Save button at the top or at the bottom (2026-12-08)
+
+Owner's request: a module setting to place the floating Save button (1.7.0) at the top of the page, as now, or at the bottom.
+
+- **Setting**: Features > Save button position (`savePosition`): Top (default, unchanged) or Bottom.
+- **Bottom**: the row of form buttons (Save and its menu, Publish, Save unpublished, Add New on the lists, the `content-head-buttons` slot) comes after the page body, sticky 8px above the bottom of the window while the form is longer than the window, and at its own place below the form once the page is scrolled to the end. `<body>` gets the class `pw-save-bottom`. Same buttons, ids and classes, same clicks: only the place changes. Modal windows keep their buttons in the dialog footer.
+- **Menus open upwards** at the bottom: the native menu (its inline `top: 100%` from InputfieldSubmitDropdown is overridden); upstream's jQuery UI menus flip by themselves when there is no room below.
+- **Notices** that float while the page is scrolled sit just below the masthead with the row at the bottom (below the row with it at the top, as before). **TinyMCE's sticky toolbar** stops below the masthead alone (`scripts/main.js` leaves the row out of `toolbar_sticky_offset`).
+- **Where the rules live**: the three rules for the bottom are printed in the head (`<style data-pw-keep data-pw-save>`, `saveBottomCss()`, with the nonce) only where the setting is Bottom, not in theme.css: theme.css had 13 B of its gzip budget left, and sites with the default pay nothing. A copy of `_head.php` in `/site/templates/AdminThemeBridge/` needs the new line to print them.
+- **Surface**: the setting `savePosition` (settings 24 to 25). A minor release under ADR 0024; extension contract stays 1.0.
+- Trimmed to stay in budget: `Array.prototype.slice.call(...)` is `Array.from(...)` and `Array.prototype.forEach.call(list, ...)` is `list.forEach(...)` on NodeLists in `main.js`, `page-save.js`, `drawers.js`, `list-filter.js` and `setup.js` (every supported browser has both).
+- Budgets: theme.css 18419 of 18432 B gzip (unchanged), classic scripts 49106 of 49152 B (49144 before). No budget raised.
+- Checks: smoke lines for the setting, its rules and the TinyMCE offset. On a static fixture (built theme.css, the printed rules, a 30-field form, Chromium 1280x800): Top is unchanged; with Bottom the row is 8px above the window's bottom at the top of the page and mid-page, the open menu sits above it, and at the end of the page the row is 20px below the form. Not run in the sandbox.
+
 ## AdminThemeBridge 1.9.4: white button text on Vibrant and Green (2026-12-08)
 
 Owner's request: the Vibrant (cyan `#00BED7`) and Green (`#0aad77`) presets now take white text on buttons and other primary surfaces, like every other preset. Before, these two took near-black text (audit C21: white on them is 2.3 and 2.9 to 1).

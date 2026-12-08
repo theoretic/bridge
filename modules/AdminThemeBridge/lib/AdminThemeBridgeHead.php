@@ -16,6 +16,30 @@
 trait AdminThemeBridgeHead {
 
 	/**
+	 * Features > Save button position: bottom (1.10.0). The floating row of form buttons
+	 * (10-layout.css, 1.7.0) goes after the page body: `#pw-content` is a flex box on those screens,
+	 * so order 3 puts it last, sticky 8px above the bottom of the window while the form is longer than
+	 * the window and at its own place below the form at the end of the page. Its menus open upwards
+	 * (a native menu carries an inline `top: 100%` from InputfieldSubmitDropdown; upstream's
+	 * jQuery UI menus flip by themselves), and notices that float while the page is scrolled sit
+	 * just below the masthead instead of below the row. scripts/main.js leaves the row out of
+	 * TinyMCE's sticky toolbar offset (body.pw-save-bottom, getBodyClass()).
+	 *
+	 * Printed in the head only where the setting is bottom: theme.css has no room left in its gzip
+	 * budget, and sites with the default pay nothing. Same specificity as the theme's rules, and
+	 * after them.
+	 *
+	 * @return string CSS, '' with the buttons at the top
+	 *
+	 */
+	public function saveBottomCss() {
+		if($this->get('savePosition') !== 'bottom') return '';
+		return '.pw-save-bottom #pw-content-head-buttons:has(.pw-head-button-copy){order:3;top:auto;bottom:8px;margin-top:20px}' .
+			'.pw-save-bottom #pw-content-head-buttons .pw-dropdown-menu{top:auto!important;bottom:100%;margin:0 0 4px}' .
+			'body.pw-save-bottom #notices.pw-notices-fixed{top:calc(var(--pw-masthead-h) + var(--pw-notice-gap))}';
+	}
+
+	/**
 	 * Everything the head prints, decided (audit AR1)
 	 *
 	 * @param string $layout The page layout ('modal' or '')
@@ -53,6 +77,7 @@ trait AdminThemeBridgeHead {
 		$plan->themeCss = $head['themeCss'];
 		$plan->fieldsCss = $head['fieldsCss'];
 		$plan->maxWidth = (int) $this->getMaxWidth();
+		$plan->saveCss = $layout === 'modal' ? '' : $this->saveBottomCss();
 		// the site-wide token values, in every layout (modal windows and the login screen too)
 		$plan->tokenCss = $this->tokenCss();
 		// the favicon (none by default); a URL without // is relative to the site root, as the logo's

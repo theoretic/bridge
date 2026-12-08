@@ -750,7 +750,7 @@
 		var wrap = $('#wrap_Inputfield_permissions');
 		if(!wrap) return;
 		window.ProcessRoleUpdatePermissions = function(init, checkbox) {
-			updatePermissions(init, checkbox ? (checkbox.nodeType ? [checkbox] : Array.prototype.slice.call(checkbox)) : null);
+			updatePermissions(init, checkbox ? (checkbox.nodeType ? [checkbox] : Array.from(checkbox)) : null);
 		};
 		var pageView = $('#Inputfield_permissions_36');
 		if(pageView && !pageView.checked) pageView.checked = true;

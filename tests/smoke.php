@@ -181,6 +181,8 @@ check('a sticky TinyMCE toolbar stops below the masthead and the head buttons (1
 // 0x0 header at the left edge (forum report: left 0, width 0 once its tab opens)
 check('a hidden TinyMCE editor gets no sticky toolbar offset (1.9.3)', strpos($mainJs, "MCE.onSetup(function(editor) {") !== false
 	&& strpos($mainJs, "var box = name === 'toolbar_sticky_offset' && editor.getContainer();") !== false && strpos($mainJs, 'return box && !box.offsetParent ? 0 : get.apply(this, arguments);') !== false);
+// 1.10.0: Features > Save button position: with the row at the bottom it is not part of the offset
+check('a sticky TinyMCE toolbar leaves out a Save row at the bottom (1.10.0)', strpos($mainJs, "document.querySelector('body:not(.pw-save-bottom) #pw-content-head-buttons:has(.pw-head-button-copy)')") !== false);
 check('theme script times out page-save notices', strpos($mainJs, 'this.setupNoticeTimeout();') !== false && strpos($mainJs, "addEventListener('pw-page-saved', arm)") !== false);
 // the checks below need the theme: a sandbox without it fails here instead of skipping them (BG9)
 check('AdminThemeBridge is installed in this sandbox (tools/sandbox-admin.php)', $modules->isInstalled('AdminThemeBridge'));
@@ -3482,7 +3484,7 @@ if(isset($bridge) && $bridge) {
 	$aclShell = (string) file_get_contents($themeDir . 'lib/AdminThemeBridgeShell.php');
 	check('renderPrimaryNav() keeps the nav under navCacheKey()', strpos($aclShell, '$key = (string) $this->navCacheKey();') !== false && strpos($aclShell, '$session->getFor($this, $key)') !== false && strpos($aclShell, '$session->setFor($this, $key, $out)') !== false
 		&& strpos($aclShell, '$session->setFor($this, \'prnavKey\', $key)') !== false && strpos($aclShell, 'removeFor($this, (string) $this->navCacheKey())') !== false);
-	check('the theme version is 1.9.4', $themeVersion === '1.9.4', $themeVersion);
+	check('the theme version is 1.10.0', $themeVersion === '1.10.0', $themeVersion);
 	$aclSession = $wire->session;
 	// a fixed nav: the key is what is tested, and $aclBuilt counts the misses
 	$aclBuilt = 0;
@@ -4073,6 +4075,24 @@ if($modules->isInstalled('AdminThemeBridge')) {
 	$clConfigSrc = (string) file_get_contents($themeDir . 'lib/AdminThemeBridgeConfig.php');
 	check('change log settings: changesWarn on and changesDays 30 by default, both on the config screen', (int) $clDefault->get('changesWarn') === 1 && (int) $clDefault->get('changesDays') === 30
 		&& strpos($clConfigSrc, "attr('name', 'changesWarn')") !== false && strpos($clConfigSrc, "attr('name', 'changesDays')") !== false);
+	// 1.10.0: Features > Save button position (savePosition): top by default; bottom adds body.pw-save-bottom and
+	// prints its rules in the head (saveBottomCss(), not in theme.css), never in modal windows
+	$spConfigSrc = (string) file_get_contents($themeDir . 'lib/AdminThemeBridgeConfig.php');
+	$spHeadSrc = (string) file_get_contents($themeDir . 'lib/AdminThemeBridgeHead.php');
+	$spTheme = $modules->wire(new AdminThemeBridge());
+	$spTopCss = $spTheme->saveBottomCss();
+	$spTheme->set('savePosition', 'bottom');
+	$spCss = $spTheme->saveBottomCss();
+	check('Save button position: top by default, on the config screen, no rules printed', $clDefault->get('savePosition') === 'top' && $spTopCss === ''
+		&& strpos($spConfigSrc, "attr('name', 'savePosition')") !== false && strpos($spConfigSrc, "addOption('bottom'") !== false);
+	check('Save button position bottom: the row after the body, sticky at the window bottom, menus open upwards, fixed notices below the masthead',
+		strpos($spCss, '.pw-save-bottom #pw-content-head-buttons:has(.pw-head-button-copy){order:3;top:auto;bottom:8px;') !== false
+		&& strpos($spCss, '.pw-save-bottom #pw-content-head-buttons .pw-dropdown-menu{top:auto!important;bottom:100%;') !== false
+		&& strpos($spCss, 'body.pw-save-bottom #notices.pw-notices-fixed{top:') !== false, $spCss);
+	check('Save button position bottom: body class, printed in the head with the nonce, not in modal windows',
+		strpos($spTheme->getBodyClass(), 'pw-save-bottom') !== false
+		&& strpos($spHeadSrc, "\$plan->saveCss = \$layout === 'modal' ? '' : \$this->saveBottomCss();") !== false
+		&& strpos((string) file_get_contents($themeDir . '_head.php'), 'echo "\n\t<style data-pw-keep data-pw-save$nonce>" . $plan->saveCss . "</style>";') !== false);
 	check('change log settings: off binds no log hook, no ?bridgeChanges=1 answer and no _bridge_tab input', strpos($clThemeSrc, 'if($this->changesWarn) $this->hookChangeLog();') !== false
 		&& preg_match('/if\(\$this->changesWarn\) \{\s*\$this->addHookBefore\(\'ProcessController::execute\', \$this, \'hookChangesFragment\'\);\s*\$this->addHookAfter\(\'InputfieldForm::render\', \$this, \'hookChangeTabInput\'\);\s*\}/', $clThemeSrc) === 1
 		&& substr_count($clThemeSrc, "'hookChangesFragment'") === 1 && substr_count($clThemeSrc, "'hookChangeTabInput'") === 1);

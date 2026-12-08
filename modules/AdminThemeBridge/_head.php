@@ -70,6 +70,8 @@ if($plan->uikitCss) echo "\n\t<link type='text/css' href='" . $attr($plan->uikit
 echo "\n\t<link type='text/css' href='" . $attr($plan->themeCss) . "' rel='stylesheet' data-pw-theme />";
 echo "\n\t<link type='text/css' href='" . $attr($plan->fieldsCss) . "' rel='stylesheet' data-pw-fields />";
 if($plan->maxWidth) echo "\n\t<style data-pw-keep$nonce>.pw-container, #notices { max-width:" . (int) $plan->maxWidth . "px; }</style>";
+// Features > Save button position: bottom (saveBottomCss(), 1.10.0)
+if($plan->saveCss !== '') echo "\n\t<style data-pw-keep data-pw-save$nonce>" . $plan->saveCss . "</style>";
 // the site-wide token values (tokenOverrides(), checked by tokenCss()): every layout, the login screen too
 if($plan->tokenCss !== '') echo "\n\t<style data-pw-keep data-pw-tokens$nonce>" . $plan->tokenCss . "</style>";
 foreach($plan->extensionStyles as $style) echo "\n\t<link type='text/css' href='" . $attr($style['url']) . "' rel='stylesheet' data-bridge-styles='" . $attr($style['extension']) . "'$nonce />";

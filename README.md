@@ -4,7 +4,7 @@ A [ProcessWire](https://processwire.com) admin built from native web components 
 every existing Inputfield and Process module.
 
 The name says what it is: a bridge between the jQuery-era admin and the modern web stack.
-"Bridge" is a working name. Status: AdminThemeBridge 1.9.4; the component contract is
+"Bridge" is a working name. Status: AdminThemeBridge 1.10.0; the component contract is
 version 1, the extension contract is 1.0.
 
 ## What it is
@@ -69,6 +69,8 @@ are the point. A screen with a jQuery-era field loads that field's stack, as it 
   instead of running off the screen.
 - Notices have their own place above the content: they never cover the Save button, and
   showing or closing one does not move the page.
+- One Save button on edit screens, always in view while the page scrolls: below the masthead,
+  or at the bottom of the window (Features > Save button position).
 - No jumping content while the Lister loads, no tab panels flashing stacked before the tabs
   are set up; the top bar turns into a drawer when its items do not fit.
 - The dark scheme reaches CKEditor, TinyMCE and the other field widgets; button text and focus

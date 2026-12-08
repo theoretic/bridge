@@ -418,7 +418,7 @@ trait AdminThemeBridgeExtensions {
 				'legacyStack', 'uikit', 'maxWidth', 'variant', 'primaryColor', 'colorScheme', 'logoURL', 'logoURLDark',
 				'extendedBreadcrumbs', 'pageTreeDrawer', 'history', 'historySteps', 'pageSaveInPlace', 'pageAddSkipTemplate',
 				'dangerWarn', 'changesWarn', 'changesDays', 'userColors', 'dataTableSortRows', 'printScripts', 'nativeOverrides', 'extensionDev',
-				'labelSize', 'controlHeight',
+				'labelSize', 'controlHeight', 'savePosition',
 			),
 			// the shell slots (slotTags())
 			'slots' => array_keys($this->slotTags()),

@@ -73,7 +73,8 @@
 		"nativeOverrides",
 		"extensionDev",
 		"labelSize",
-		"controlHeight"
+		"controlHeight",
+		"savePosition"
 	],
 	"slots": [
 		"head",

@@ -241,6 +241,18 @@ trait AdminThemeBridgeConfig {
 		$f->columnWidth = 50;
 		$fs->add($f);
 
+		/** @var InputfieldRadios $f */
+		$f = $modules->get('InputfieldRadios');
+		$f->attr('name', 'savePosition');
+		$f->label = __('Save button position', __FILE__);
+		$f->description = __('Where Save, Publish and their menu stay in view on edit screens while the page scrolls: below the masthead at the top of the page, or at the bottom of the window, below the form at the end of the page. Modal windows keep their buttons in the dialog footer.', __FILE__);
+		$f->addOption('top', __('Top (default)', __FILE__));
+		$f->addOption('bottom', __('Bottom', __FILE__));
+		$f->optionColumns = 1;
+		$f->attr('value', $this->get('savePosition') === 'bottom' ? 'bottom' : 'top');
+		$f->columnWidth = 50;
+		$fs->add($f);
+
 		/** @var InputfieldCheckbox $f */
 		$f = $modules->get('InputfieldCheckbox');
 		$f->attr('name', 'pageAddSkipTemplate');

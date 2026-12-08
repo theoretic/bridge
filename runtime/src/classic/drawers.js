@@ -46,7 +46,7 @@
 	function open(name) {
 		var d = dialogOf(name);
 		if(!d || d.open) return;
-		Array.prototype.forEach.call(document.querySelectorAll('dialog.pw-drawer[open]'), function(o) { o.close(); });
+		document.querySelectorAll('dialog.pw-drawer[open]').forEach(function(o) { o.close(); });
 		d.showModal();
 		var b = buttonOf(name);
 		if(b) b.setAttribute('aria-expanded', 'true');
@@ -150,7 +150,7 @@
 			body.scrollTop = top;
 			history.loaded = true;
 			if(!had) return;
-			var links = Array.prototype.slice.call(body.querySelectorAll('a'));
+			var links = Array.from(body.querySelectorAll('a'));
 			var t = links.filter(function(l) { return l.getAttribute('href') === href; })[0] || links[i] || d.querySelector('.pw-drawer-close');
 			t.focus();
 		}, function() {
@@ -210,7 +210,7 @@
 	});
 
 	// 'close' does not bubble: listen on each drawer
-	Array.prototype.forEach.call(document.querySelectorAll('dialog.pw-drawer'), function(d) {
+	document.querySelectorAll('dialog.pw-drawer').forEach(function(d) {
 		d.addEventListener('close', function() {
 			var name = d.getAttribute('data-pw-drawer-name');
 			var b = buttonOf(name);
