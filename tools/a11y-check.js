@@ -273,7 +273,7 @@ const check = (name, ok, info) => { results.push({ ok: !!ok, name, info: info ==
 		await page.click('.pw-color-pick [data-pw-variant-pick="vibrant"]');
 		await page.waitForTimeout(700);
 		const cyan = await onButton();
-		check('7b vibrant: near-black from the preset rule, no inline text colour', cyan.color === 'rgb(10, 10, 10)' && cyan.fg === '' && cyan.primary === '' && cyan.variant === 'vibrant', JSON.stringify(cyan));
+		check('7b vibrant: white text like every preset (1.9.4), no inline text colour', cyan.color === 'rgb(255, 255, 255)' && cyan.fg === '' && cyan.primary === '' && cyan.variant === 'vibrant', JSON.stringify(cyan));
 		await page.hover('#tools-toggle');
 		await page.waitForTimeout(300);
 		await page.click('.pw-color-pick .pw-color-reset');

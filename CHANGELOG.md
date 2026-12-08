@@ -1,5 +1,12 @@
 # Changelog
 
+## AdminThemeBridge 1.9.4: white button text on Vibrant and Green (2026-12-08)
+
+Owner's request: the Vibrant (cyan `#00BED7`) and Green (`#0aad77`) presets now take white text on buttons and other primary surfaces, like every other preset. Before, these two took near-black text (audit C21: white on them is 2.3 and 2.9 to 1).
+
+- **Change**: the preset rule `[data-pw-variant="vibrant"], [data-pw-variant="green"] { --primary-foreground: #0a0a0a; }` is removed, so both fall back to the theme's `--primary-foreground: #fff`. Custom colours are unchanged: a very light custom colour (white under 2:1) still gets near-black text.
+- Trims theme.css to 18419 of 18432 B gzip. Checks: a11y-check 7b now expects white text on Vibrant; not run in the sandbox.
+
 ## AdminThemeBridge 1.9.3: a TinyMCE toolbar no longer sticks to the left edge (2026-12-07)
 
 Forum report (1.9.2, TinyMCE 6.8.2 with the sticky toolbar on, Chrome): on a multi-language TinyMCE field, scroll until its toolbar pins under the masthead, then open another language tab. The toolbar of the editor just shown is a thin strip at the left edge of the window (`position: fixed; left: 0; top: 109px; width: 0`) until the window is resized or the page scrolled back up. The same with any editor created hidden and shown after a scroll (a repeater item opened later).
